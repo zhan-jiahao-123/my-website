@@ -1,0 +1,27 @@
+name: Deploy Website to Server
+
+# 触发条件：当代码被 push 到 main 分支时自动触发
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. 把代码从 GitHub 拉取到运行环境中
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # 2. 通过 SSH 远程连接到你的云服务器并执行更新命令
+      - name: Deploy to Server via SSH
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SERVER_HOST }}         # 服务器公网 IP
+          username: ${{ secrets.SERVER_USER }}      # 服务器用户名（如 ubuntu）
+          key: ${{ secrets.SERVER_SSH_KEY }}        # SSH 私钥
+          script: |
+            cd /home/ubuntu/my-website             # 进入你服务器上的项目目录
+            git pull origin main                   # 拉取最新代码
+            sudo docker compose down               # 停止旧容器
+            sudo docker compose up --build -d      # 重新构建并后台启动新容器

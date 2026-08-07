@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <title>企业级数据统计大屏</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+</head>
+<body class="bg-body text-body">
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
+            <h2><i class="bi bi-display"></i> 数据中台统计大屏</h2>
+            <div>
+                <a href="/" class="btn btn-outline-primary me-2"><i class="bi bi-house"></i> 返回看板</a >
+                <a href="/logout" class="btn btn-outline-danger"><i class="bi bi-box-arrow-right"></i> 退出</a >
+            </div>
+        </div>
+
+        <div class="row text-center mb-4">
+            <div class="col-md-3">
+                <div class="card shadow-sm border-primary mb-3">
+                    <div class="card-body">
+                        <h6 class="text-muted">全平台总数据量</h6>
+                        <h3 class="text-primary fw-bold">{{ total_data }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-success mb-3">
+                    <div class="card-body">
+                        <h6 class="text-muted">已通过审核</h6>
+                        <h3 class="text-success fw-bold">{{ approved_count }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-warning mb-3">
+                    <div class="card-body">
+                        <h6 class="text-muted">待审核数据</h6>
+                        <h3 class="text-warning fw-bold">{{ pending_count }}</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card shadow-sm border-danger mb-3">
+                    <div class="card-body">
+                        <h6 class="text-muted">已拒绝驳回</h6>
+                        <h3 class="text-danger fw-bold">{{ rejected_count }}</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header fw-bold">数据状态分布环形图</div>
+                    <div class="card-body">
+                        <div id="pieChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header fw-bold">系统吞吐量柱状统计</div>
+                    <div class="card-body">
+                        <div id="barChart" style="height: 350px;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化 ECharts 环形图
+        var pieDom = document.getElementById('pieChart');
+        var pieChart = echarts.init(pieDom);
+        var pieOption = {
+            tooltip: { trigger: 'item' },
+            legend: { bottom: '5%', left: 'center' },
+            series: [{
+                name: '审核状态',
+                type: 'pie',
+                radius: ['40%', '70%'],
+                avoidLabelOverlap: false,
+                itemStyle: { borderRadius: 10, borderColor: '#fff', borderWidth: 2 },
+                data: [
+                    { value: {{ approved_count }}, name: '已通过', itemStyle: { color: '#198754' } },
+                    { value: {{ pending_count }}, name: '待审核', itemStyle: { color: '#ffc107' } },
+                    { value: {{ rejected_count }}, name: '已拒绝', itemStyle: { color: '#dc3545' } }
+                ]
+            }]
+        };
+        pieChart.setOption(pieOption);
+
+        // 初始化 ECharts 柱状图
+        var barDom = document.getElementById('barChart');
+        var barChart = echarts.init(barDom);
+        var barOption = {
+            tooltip: { trigger: 'axis' },
+            xAxis: {
+                type: 'category',
+                data: ['已通过', '待审核', '已拒绝', '注册用户']
+            },
+            yAxis: { type: 'value' },
+            series: [{
+                data: [{{ approved_count }}, {{ pending_count }}, {{ rejected_count }}, {{ users_count }}],
+                type: 'bar',
+                itemStyle: { color: '#0d6efd' }
+            }]
+        };
+        barChart.setOption(barOption);
+
+        window.addEventListener('resize', function() {
+            pieChart.resize();
+            barChart.resize();
+        });
+    </script>
+</body>
+</html>
